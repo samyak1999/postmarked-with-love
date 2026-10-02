@@ -1,16 +1,84 @@
-# React + Vite
+# Postmarked with Love
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A whimsical animated landing page that feels like a handwritten note tucked inside a postcard. The experience blends a dreamy night-sky background, warm paper textures, and a gentle reveal animation to create a heartfelt, romantic message.
 
-Currently, two official plugins are available:
+## Description
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Postmarked with Love is a small React + Vite project designed as a digital keepsake or love letter landing page. It features:
 
-## React Compiler
+- a star-filled ambient background
+- a postcard-style front card and letter reveal interaction
+- soft motion and fade animations for a calm, emotional feel
+- elegant serif typography and vintage paper-inspired styling
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+This project is ideal for personal messages, anniversary pages, appreciation notes, or custom romantic landing pages.
 
-## Expanding the Oxlint configuration
+## Tech Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- React 19
+- Vite
+- Tailwind CSS
+- Motion (Framer Motion-inspired animation library)
+
+## Features
+
+- Full-screen atmospheric background
+- Floating star field animation
+- Animated postcard open effect
+- Letter reveal with a heartfelt message
+- Responsive layout for desktop and mobile
+
+## Getting Started
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Start the development server:
+
+```bash
+npm run dev
+```
+
+3. Open the local URL shown in the terminal, usually:
+
+```bash
+http://localhost:5173
+```
+
+## Production Build
+
+```bash
+npm run build
+```
+
+To preview the production build locally:
+
+```bash
+npm run preview
+```
+
+## Project Structure
+
+```bash
+src/
+  components/
+    AmbientBackground.jsx
+    Postcard.jsx
+    StarField.jsx
+  pages/
+    LandingPage.jsx
+  App.jsx
+  main.jsx
+  index.css
+```
+
+## Notes
+
+This project is intentionally styled to feel intimate and handcrafted rather than corporate, making it suitable for personalized messages or artistic portfolio work.
+
+## License
+
+This project is for personal or demo use unless otherwise specified.

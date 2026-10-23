@@ -27,25 +27,25 @@ export default function Postcard({ onOpen }) {
 
   return (
     <div
-      className="relative w-full transform-gpu"
+      className="relative mx-auto w-full max-w-3xl transform-gpu px-4 sm:px-6"
       animate={{
         rotateY: isOpen ? 180 : 0,
         y: isOpen ? 0 : [0, -6, 0],
       }}
       transition={{
         rotateY: {
-        duration: 1.2,
-        ease: [0.22, 1, 0.36, 1],
-      },
-      y: {
-        duration: 4,
-        repeat: isOpen ? 0 : Infinity,
-        ease: "easeInOut",
+          duration: 1.2,
+          ease: [0.22, 1, 0.36, 1],
+        },
+        y: {
+          duration: 4,
+          repeat: isOpen ? 0 : Infinity,
+          ease: "easeInOut",
         },
       }}
       style={{
         transformStyle: "preserve-3d",
-    }}
+      }}
     >
       {/* =====================================================
           POSTCARD / LETTER CONTAINER

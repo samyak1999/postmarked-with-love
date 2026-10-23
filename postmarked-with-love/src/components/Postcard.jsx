@@ -27,10 +27,25 @@ export default function Postcard({ onOpen }) {
 
   return (
     <div
-      className="relative w-full max-w-md"
-      style={{
-        perspective: "1600px",
+      className="relative w-full transform-gpu"
+      animate={{
+        rotateY: isOpen ? 180 : 0,
+        y: isOpen ? 0 : [0, -6, 0],
       }}
+      transition={{
+        rotateY: {
+        duration: 1.2,
+        ease: [0.22, 1, 0.36, 1],
+      },
+      y: {
+        duration: 4,
+        repeat: isOpen ? 0 : Infinity,
+        ease: "easeInOut",
+        },
+      }}
+      style={{
+        transformStyle: "preserve-3d",
+    }}
     >
       {/* =====================================================
           POSTCARD / LETTER CONTAINER
@@ -55,6 +70,7 @@ export default function Postcard({ onOpen }) {
         }}
         style={{
           transformStyle: "preserve-3d",
+          WebkitBackfaceVisibility: "hidden",
         }}
       >
         {/* =================================================
@@ -76,6 +92,8 @@ export default function Postcard({ onOpen }) {
           "
           style={{
             backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+            transform: "rotateY(0deg)",
           }}
         >
           {/* Paper texture */}
@@ -183,8 +201,8 @@ export default function Postcard({ onOpen }) {
           "
           style={{
             backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
             transform: "rotateY(180deg)",
-            transformOrigin: "center",
           }}
           animate={{
             scaleX: isUnfolding || isRevealed ? 1.08 : 1,

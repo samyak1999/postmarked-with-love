@@ -2,7 +2,10 @@ import StarField from "./StarField";
 
 export default function AmbientBackground() {
   return (
-    <div className="absolute inset-0 overflow-hidden">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 overflow-hidden"
+    >
       {/* Main background */}
       <div className="absolute inset-0 bg-[#0B1020]" />
 

@@ -1,24 +1,53 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
-export default function Postcard({ onOpen }) {
+export default function Postcard({
+  onOpen,
+  onClose,
+  eyebrow = "A LITTLE NOTE",
+  headlineLines = ["You are doing better", "than you think."],
+  subtext = "And just in case you forgot today — someone believes in you. ♥",
+}) {
   const [stage, setStage] = useState("closed");
+  const timersRef = useRef([]);
+
+  const clearTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  useEffect(() => {
+    return () => {
+      clearTimers();
+    };
+  }, []);
 
   const handleOpen = () => {
     if (stage !== "closed") return;
 
+    clearTimers();
     setStage("opening");
     onOpen?.();
 
     // Flip first, then unfold
-    setTimeout(() => {
+    const unfoldTimer = window.setTimeout(() => {
       setStage("unfolding");
-    }, 1200);
+    }, 1050);
 
     // Finally reveal the message
-    setTimeout(() => {
+    const revealTimer = window.setTimeout(() => {
       setStage("revealed");
-    }, 2200);
+    }, 1850);
+
+    timersRef.current.push(unfoldTimer, revealTimer);
+  };
+
+  const handleClose = () => {
+    if (stage !== "revealed") return;
+
+    clearTimers();
+    setStage("closed");
+    onClose?.();
   };
 
   const isOpen = stage !== "closed";
@@ -44,7 +73,7 @@ export default function Postcard({ onOpen }) {
         }}
         transition={{
           rotateY: {
-            duration: 1.2,
+            duration: 1.15,
             ease: [0.22, 1, 0.36, 1],
           },
           y: {
@@ -62,26 +91,32 @@ export default function Postcard({ onOpen }) {
         ================================================= */}
 
         <motion.div
-          className="
+          aria-hidden={isOpen}
+          className={`
             relative
-            aspect-[1.45/1]
+            min-h-[300px]
+            sm:min-h-[320px]
+            sm:aspect-[1.45/1]
             w-full
             overflow-hidden
             rounded-sm
             border
             border-[#d6c7a8]/40
             bg-[#e8dcc3]
-            p-6
+            p-5
+            sm:p-6
             shadow-2xl
-          "
+            ${isOpen ? "pointer-events-none" : "pointer-events-auto"}
+          `}
           style={{
             backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
           }}
         >
           {/* Paper texture */}
           <PaperTexture />
 
-          <div className="relative z-10 flex h-full flex-col justify-between">
+          <div className="relative z-10 flex h-full min-h-[260px] flex-col justify-between gap-4">
             {/* Header */}
             <div className="flex items-start justify-between">
               <div>
@@ -95,6 +130,7 @@ export default function Postcard({ onOpen }) {
               </div>
 
               <div
+                aria-hidden="true"
                 className="
                   flex
                   h-16
@@ -125,7 +161,7 @@ export default function Postcard({ onOpen }) {
               <div className="mx-auto mt-3 h-px w-24 bg-[#795f42]/40" />
 
               <p className="mt-3 text-xs tracking-[0.25em] text-[#795f42]">
-                OPEN WHEN YOU'RE READY
+                OPEN WHEN YOU&apos;RE READY
               </p>
             </div>
 
@@ -134,14 +170,17 @@ export default function Postcard({ onOpen }) {
               <p className="font-serif text-sm italic text-[#5d4b38]">
                 Somewhere between
                 <br />
-                the stars & you ✦
+                the stars &amp; you ✦
               </p>
 
               <button
                 type="button"
                 onClick={handleOpen}
+                tabIndex={isOpen ? -1 : 0}
+                aria-expanded={isOpen}
                 className="
                   shrink-0
+                  cursor-pointer
                   rounded-full
                   border
                   border-[#795f42]/40
@@ -154,6 +193,9 @@ export default function Postcard({ onOpen }) {
                   duration-300
                   hover:scale-105
                   hover:bg-[#795f42]/10
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-[#795f42]/60
                 "
               >
                 OPEN ✦
@@ -164,10 +206,13 @@ export default function Postcard({ onOpen }) {
 
         {/* =================================================
             BACK — LETTER
+            Keep rotateY: 180 in Motion transform props so
+            scale animations never overwrite it.
         ================================================= */}
 
         <motion.div
-          className="
+          aria-hidden={!isOpen}
+          className={`
             absolute
             inset-0
             flex
@@ -180,18 +225,23 @@ export default function Postcard({ onOpen }) {
             border-[#d6c7a8]/40
             bg-[#eee3ca]
             shadow-2xl
-          "
+            ${isOpen ? "pointer-events-auto" : "pointer-events-none"}
+          `}
           style={{
             backfaceVisibility: "hidden",
-            transform: "rotateY(180deg)",
+            WebkitBackfaceVisibility: "hidden",
             transformOrigin: "center",
           }}
+          initial={{
+            rotateY: 180,
+            scale: 1,
+          }}
           animate={{
-            scaleX: isUnfolding || isRevealed ? 1.08 : 1,
-            scaleY: isUnfolding || isRevealed ? 1.22 : 1,
+            rotateY: 180,
+            scale: isUnfolding || isRevealed ? 1.04 : 1,
           }}
           transition={{
-            duration: 0.8,
+            duration: 0.75,
             ease: [0.22, 1, 0.36, 1],
           }}
         >
@@ -219,7 +269,7 @@ export default function Postcard({ onOpen }) {
               opacity: isUnfolding || isRevealed ? 1 : 0,
             }}
             transition={{
-              duration: 0.8,
+              duration: 0.75,
               ease: [0.22, 1, 0.36, 1],
             }}
           >
@@ -234,14 +284,18 @@ export default function Postcard({ onOpen }) {
                 <motion.div
                   initial={{
                     opacity: 0,
-                    y: 25,
+                    y: 20,
                   }}
                   animate={{
                     opacity: 1,
                     y: 0,
                   }}
+                  exit={{
+                    opacity: 0,
+                    y: -10,
+                  }}
                   transition={{
-                    duration: 0.9,
+                    duration: 0.85,
                     ease: "easeOut",
                   }}
                   className="
@@ -250,48 +304,80 @@ export default function Postcard({ onOpen }) {
                     flex-col
                     items-center
                     justify-center
-                    px-8
+                    px-6
+                    py-6
+                    sm:px-8
                     text-center
                   "
                 >
-                  <p className="mb-5 text-[10px] tracking-[0.4em] text-[#795f42]">
-                    A LITTLE NOTE
+                  <p className="mb-3 sm:mb-4 text-[10px] tracking-[0.4em] text-[#795f42]">
+                    {eyebrow}
                   </p>
 
-                  <div className="mb-6 h-px w-12 bg-[#795f42]/40" />
+                  <div className="mb-4 sm:mb-5 h-px w-12 bg-[#795f42]/40" />
 
                   {/* Dynamic message area */}
                   <p
                     className="
                       max-w-xs
                       font-serif
-                      text-2xl
+                      text-xl
+                      sm:text-2xl
                       leading-relaxed
                       text-[#33281d]
                     "
                   >
-                    You are doing better
+                    {headlineLines[0]}
                     <br />
-                    than you think.
+                    {headlineLines[1]}
                   </p>
 
                   <p
                     className="
-                      mt-6
+                      mt-4
+                      sm:mt-5
                       max-w-xs
                       font-serif
-                      text-base
+                      text-sm
+                      sm:text-base
                       italic
                       leading-relaxed
                       text-[#5d4b38]
                     "
                   >
-                    And just in case you forgot today —
-                    someone believes in you. ♥
+                    {subtext}
                   </p>
 
-                  <div className="mt-7 text-lg text-[#795f42]">
-                    ✦
+                  <div className="mt-5 flex items-center gap-4">
+                    <span aria-hidden="true" className="text-base text-[#795f42]">
+                      ✦
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleClose}
+                      className="
+                        cursor-pointer
+                        rounded-full
+                        border
+                        border-[#795f42]/35
+                        px-3.5
+                        py-1
+                        text-[10px]
+                        tracking-[0.25em]
+                        text-[#5d4b38]
+                        transition-all
+                        duration-200
+                        hover:bg-[#795f42]/10
+                        focus-visible:outline-none
+                        focus-visible:ring-2
+                        focus-visible:ring-[#795f42]/60
+                      "
+                    >
+                      CLOSE
+                    </button>
+                    <span aria-hidden="true" className="text-base text-[#795f42]">
+                      ✦
+                    </span>
                   </div>
                 </motion.div>
               )}
@@ -302,7 +388,9 @@ export default function Postcard({ onOpen }) {
 
       {/* Ground shadow */}
       <motion.div
+        aria-hidden="true"
         className="
+          pointer-events-none
           absolute
           -bottom-10
           left-1/2
@@ -327,7 +415,6 @@ export default function Postcard({ onOpen }) {
   );
 }
 
-
 /* =========================================================
    PAPER TEXTURE
 ========================================================= */
@@ -335,6 +422,7 @@ export default function Postcard({ onOpen }) {
 function PaperTexture() {
   return (
     <div
+      aria-hidden="true"
       className="
         pointer-events-none
         absolute

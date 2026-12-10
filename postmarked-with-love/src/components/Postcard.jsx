@@ -1,8 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
 export default function Postcard({ onOpen }) {
   const [stage, setStage] = useState("closed");
+
+  useEffect(() => {
+    console.log(`[Postcard] stage: ${stage}, open: ${stage !== "closed"}`);
+  }, [stage]);
 
   const handleOpen = () => {
     if (stage !== "closed") return;
@@ -30,7 +34,8 @@ export default function Postcard({ onOpen }) {
       className="relative mx-auto w-full max-w-3xl transform-gpu px-4 sm:px-6"
       animate={{
         rotateY: isOpen ? 180 : 0,
-        y: isOpen ? 0 : [0, -6, 0],
+        y: isOpen ? 0 : [0, -6, 0]
+
       }}
       transition={{
         rotateY: {
@@ -42,9 +47,13 @@ export default function Postcard({ onOpen }) {
           repeat: isOpen ? 0 : Infinity,
           ease: "easeInOut",
         },
+        opacity: {
+          duration: 1,
+          ease: "easeInOut",
+        }
       }}
       style={{
-        transformStyle: "preserve-3d",
+        perspective: "1600px",
       }}
     >
       {/* =====================================================
@@ -70,7 +79,7 @@ export default function Postcard({ onOpen }) {
         }}
         style={{
           transformStyle: "preserve-3d",
-          WebkitBackfaceVisibility: "hidden",
+          WebkitTransformStyle: "preserve-3d",
         }}
       >
         {/* =================================================
@@ -79,7 +88,7 @@ export default function Postcard({ onOpen }) {
 
         <motion.div
           className="
-            relative
+            relative z-10
             aspect-[1.45/1]
             w-full
             overflow-hidden
@@ -159,6 +168,7 @@ export default function Postcard({ onOpen }) {
                 type="button"
                 onClick={handleOpen}
                 className="
+                  relative z-30
                   shrink-0
                   rounded-full
                   border
@@ -172,6 +182,7 @@ export default function Postcard({ onOpen }) {
                   duration-300
                   hover:scale-105
                   hover:bg-[#795f42]/10
+                  cursor-pointer
                 "
               >
                 OPEN ✦
@@ -186,8 +197,7 @@ export default function Postcard({ onOpen }) {
 
         <motion.div
           className="
-            absolute
-            inset-0
+            absolute z-10
             flex
             flex-col
             items-center
@@ -203,6 +213,7 @@ export default function Postcard({ onOpen }) {
             backfaceVisibility: "hidden",
             WebkitBackfaceVisibility: "hidden",
             transform: "rotateY(180deg)",
+            pointerEvents: isOpen ? "auto" : "none",
           }}
           animate={{
             scaleX: isUnfolding || isRevealed ? 1.08 : 1,
@@ -221,7 +232,7 @@ export default function Postcard({ onOpen }) {
 
           <motion.div
             className="
-              relative
+              relative z-10
               z-10
               h-full
               w-full
@@ -357,7 +368,7 @@ function PaperTexture() {
         pointer-events-none
         absolute
         inset-0
-        z-20
+        z-0
         opacity-20
         mix-blend-multiply
       "
